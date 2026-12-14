@@ -42,12 +42,14 @@ function renderModels() {
   const term = $('search').value.trim().toLowerCase();
   const rows = models.filter(([id, name, provider, , type]) => (filter === 'all' || filter === type)
     && [id, name, provider].some((value) => value.toLowerCase().includes(term)));
-  $('model-rows').replaceChildren(...rows.map(([id, name, , glyph, type]) => {
+  $('model-rows').replaceChildren(...rows.map(([id, name, provider, glyph, type]) => {
     const costs = prices.get(id);
     const row = element('tr');
+    row.setAttribute('role', 'row');
     const identity = element('td');
     const layout = element('div', 'model-entry');
-    const mark = element('span', 'model-mark ' + type, glyph);
+    const mark = element('span', 'model-mark', glyph);
+    mark.dataset.provider = provider;
     mark.setAttribute('aria-hidden', 'true');
     const heading = element('div');
     heading.append(element('span', 'model-name', name), element('code', 'model-id', id));
@@ -56,15 +58,18 @@ function renderModels() {
     const ability = element('td');
     ability.append(element('span', 'tag ' + type, type === 'image' ? '绘图' : '对话'));
     const input = element('td', 'price', price(costs?.prompt));
-    input.dataset.label = '输入 / 百万 token';
+    input.dataset.label = '输入 / 1M token';
     const output = element('td', 'price', price(type === 'image' ? costs?.image_output : costs?.completion));
-    output.dataset.label = '输出 / 百万 token';
+    output.dataset.label = '输出 / 1M token';
     if (input.textContent === '免费') input.classList.add('free');
     if (output.textContent === '免费') output.classList.add('free');
     if (type === 'image') output.append(element('div', 'price-caption', '图像 token'));
     const action = element('td');
-    const button = element('button', 'button small secondary', '试用 ↗');
+    const button = element('button', 'try-model', '试用');
     button.type = 'button';
+    const arrow = element('span', null, '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    button.append(arrow);
     button.setAttribute('aria-label', '试用 ' + name);
     button.addEventListener('click', () => {
       setMode(type, id);
@@ -74,6 +79,7 @@ function renderModels() {
     });
     action.append(button);
     row.append(identity, ability, input, output, action);
+    Array.from(row.cells, (cell) => cell.setAttribute('role', 'cell'));
     return row;
   }));
   $('empty-models').hidden = rows.length !== 0;
