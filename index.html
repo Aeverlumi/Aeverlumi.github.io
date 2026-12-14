@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aever Lab 的模型目录、价格查询、对话和绘图接口测试。">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>Aever Lab | AI 模型工作台</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="#models"><img src="./mark.svg" alt="" width="37" height="37"><strong>Aever Lab</strong></a>
+      <nav aria-label="主导航">
+        <a href="#models" data-nav="models">模型广场</a>
+        <a href="#playground" data-nav="playground">在线体验</a>
+        <a href="#api" data-nav="api">API</a>
+      </nav>
+      <button id="connection" class="button secondary connection" type="button"><span class="dot" aria-hidden="true"></span><span id="connection-label">连接 API</span></button>
+    </div>
+  </header>
+  <main class="frame">
+    <section id="models" class="view" aria-labelledby="catalog-title">
+      <header class="section-head">
+        <div><p class="kicker">AEVER LAB / MODELS</p><h1 id="catalog-title">模型广场</h1><p class="subtitle">查价格，选模型，直接测试对话或绘图。</p></div>
+        <a class="button primary" href="#playground">打开在线体验 <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="catalog-tools">
+        <div class="segments" aria-label="模型类型">
+          <button class="segment" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="segment" type="button" data-filter="chat" aria-pressed="false">对话</button>
+          <button class="segment" type="button" data-filter="image" aria-pressed="false">绘图</button>
+        </div>
+        <label class="search"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" type="search" aria-label="搜索模型或供应商" placeholder="搜索模型或供应商"></label>
+      </div>
+      <div class="table-shell">
+        <table class="models"><thead><tr><th scope="col">模型</th><th scope="col">能力</th><th scope="col">输入 / 100 万 token</th><th scope="col">输出 / 100 万 token</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead><tbody id="model-rows"></tbody></table>
+        <p id="empty-models" class="empty" hidden>没有符合条件的模型。</p>
+      </div>
+      <div class="catalog-meta"><span id="model-count" aria-live="polite"></span><span id="price-source">价格来源 <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter ↗</a> · USD</span></div>
+      <p class="quiet" id="catalog-note">报价供参考。实际费用由所连接的供应商或网关结算。</p>
+    </section>
+    <section id="playground" class="view" aria-labelledby="play-title" hidden>
+      <header class="section-head"><div><p class="kicker">AEVER LAB / PLAYGROUND</p><h1 id="play-title">在线体验</h1><p class="subtitle">用你的 API 连接测试模型。</p></div></header>
+      <div class="play-layout">
+        <form id="play-form" class="panel play-form">
+          <div class="field"><label for="mode">任务</label><select id="mode"><option value="chat">对话</option><option value="image">绘图</option></select></div>
+          <div class="field"><label for="model">模型 ID</label><input id="model" list="model-options" spellcheck="false" required maxlength="160"><datalist id="model-options"></datalist></div>
+          <div class="field"><label for="prompt">提示词</label><textarea id="prompt" rows="8" maxlength="20000" placeholder="输入你的问题" required></textarea></div>
+          <div class="actions"><button class="button primary" id="run" type="submit">运行</button><button class="button secondary" id="stop" type="button" hidden>停止</button></div>
+        </form>
+        <section class="panel output" aria-labelledby="output-heading">
+          <div class="output-head"><h2 id="output-heading">输出</h2><div class="actions"><button id="copy-result" type="button" class="button secondary small" hidden>复制</button><button id="clear-result" type="button" class="button secondary small">清空</button></div></div>
+          <div id="result" aria-live="polite"><p class="quiet">运行后在这里查看结果。</p></div>
+        </section>
+      </div>
+    </section>
+    <section id="api" class="view" aria-labelledby="api-title" hidden>
+      <header class="section-head"><div><p class="kicker">AEVER LAB / API</p><h1 id="api-title">API 接入</h1><p class="subtitle">使用 OpenAI 兼容接口。</p></div><a id="gateway-link" class="button primary" href="#api" hidden>打开 New API 控制台 ↗</a></header>
+      <div class="api-layout">
+        <section class="panel" aria-labelledby="api-connection-title"><h2 id="api-connection-title">连接</h2><p id="gateway-status" class="quiet">Aever Lab 的 New API 网关尚未接入。可以连接你已有的 New API 或使用 OpenRouter。</p><dl class="endpoints"><div><dt>模型列表</dt><dd>GET /v1/models</dd></div><div><dt>对话</dt><dd>POST /v1/chat/completions</dd></div><div><dt>绘图（OpenAI 格式）</dt><dd>POST /v1/images/generations</dd></div></dl></section>
+        <section class="console" aria-labelledby="example-title"><div class="output-head"><h2 id="example-title">对话请求</h2><button id="copy-example" class="button secondary small" type="button">复制</button></div><pre><code id="example"></code></pre></section>
+      </div>
+    </section>
+  </main>
+  <footer class="frame footer"><strong>Aever Lab</strong><span>aever.me</span></footer>
+  <dialog id="connect-dialog" aria-labelledby="connect-title">
+    <form id="connect-form">
+      <div class="output-head"><h2 id="connect-title">连接 API</h2><button id="close-dialog" class="icon-button" type="button" aria-label="关闭">×</button></div>
+      <div class="field"><label for="provider">服务</label><select id="provider"><option value="openrouter">OpenRouter</option><option value="new-api">New API / OpenAI 兼容</option></select></div>
+      <div id="endpoint-field" class="field" hidden><label for="endpoint">API 基础地址</label><input id="endpoint" type="url" inputmode="url" placeholder="https://api.example.com/v1" spellcheck="false"><small>输入 HTTPS 地址。该网关需允许浏览器跨域访问。</small></div>
+      <div class="field"><label for="key">API Key</label><input id="key" type="password" autocomplete="off" spellcheck="false" required><small>Key 保留在当前页面，刷新后清除。<a id="key-link" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">获取 OpenRouter Key ↗</a></small></div>
+      <p id="connect-status" class="connect-status" aria-live="polite" hidden></p>
+      <div class="actions"><button id="connect-submit" type="submit" class="button primary">验证并连接</button><button id="disconnect" type="button" class="button secondary" hidden>断开连接</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

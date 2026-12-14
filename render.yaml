@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: aever-lab-api
+    runtime: docker
+    plan: free
+    rootDir: gateway
+    healthCheckPath: /api/status
+    envVars:
+      - key: PORT
+        value: '3000'
+      - key: SQL_DSN
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: SESSION_COOKIE_SECURE
+        value: 'true'
+      - key: SESSION_COOKIE_TRUSTED_URL
+        sync: false
+      - key: TZ
+        value: Asia/Shanghai
